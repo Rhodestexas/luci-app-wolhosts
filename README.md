@@ -1,5 +1,7 @@
 # luci-app-wolhosts（高级网络唤醒）
 
+> **🤖 AI 项目声明**：本项目代码与文档由 AI（OpenCode 大模型助手）根据用户需求生成与维护，未经人工完整审计。请在使用前自行审查代码与安全性。
+
 为 OpenWrt / ImmortalWrt 24.10（新版 JS/ucode LuCI 架构）提供的 Wake-on-LAN 设备列表管理插件。
 
 原生 `luci-app-wol` 每次唤醒都需要手动选择或填写 MAC；本插件把常用设备保存成列表，在 LuCI 中一键唤醒。
