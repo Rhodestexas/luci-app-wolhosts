@@ -1,0 +1,17 @@
+{
+	"luci-app-wolhosts": {
+		"description": "Grant access to Wake-on-LAN hosts manager",
+		"read": {
+			"ubus": {
+				"luci-rpc": [ "getHostHints" ]
+			},
+			"uci": [ "wolhosts" ]
+		},
+		"write": {
+			"uci": [ "wolhosts" ],
+			"file": {
+				"/usr/bin/etherwake": [ "exec" ]
+			}
+		}
+	}
+}

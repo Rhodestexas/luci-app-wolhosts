@@ -1,0 +1,13 @@
+{
+	"admin/services/wolhosts": {
+		"title": "高级网络唤醒",
+		"order": 91,
+		"action": {
+			"type": "view",
+			"path": "wolhosts"
+		},
+		"depends": {
+			"acl": [ "luci-app-wolhosts" ]
+		}
+	}
+}
