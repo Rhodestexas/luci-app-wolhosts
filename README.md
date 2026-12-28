@@ -2,7 +2,7 @@
 
 > **🤖 AI 项目声明**：本项目代码与文档由 AI（OpenCode 大模型助手）根据用户需求生成与维护，未经人工完整审计。请在使用前自行审查代码与安全性。
 
-为 OpenWrt 24.10 的 JS/ucode LuCI 提供 Wake-on-LAN 设备列表管理功能。ImmortalWrt 24.10 尚未实机验证。
+为 OpenWrt 24.10 的 JS/ucode LuCI 提供 Wake-on-LAN 设备列表管理功能。已在 ImmortalWrt 24.10.4 上测试安装、配置读取和隔离网卡发包，未测试物理设备开机。
 
 原生 `luci-app-wol` 每次唤醒都需要手动选择或填写 MAC；本插件把常用设备保存成列表，在 LuCI 中一键唤醒。
 
@@ -48,11 +48,11 @@ scp -O root@192.168.1.1:/etc/config/wolhosts "./wolhosts-$(date +%Y%m%d-%H%M%S).
 
 ### 方式一：安装 IPK（推荐）
 
-在存放 `1.0.1-r1` 安装包的目录执行。自行编译的方法见下文。
+在存放 `1.0.1-r2` 安装包的目录执行。自行编译的方法见下文。请勿安装旧的 `1.0.1-r1` 草稿包，该包可能将共享目录的权限改为 `0700`，使系统服务无法正常运行。
 
 ```sh
-scp -O luci-app-wolhosts_1.0.1-r1_all.ipk root@192.168.1.1:/tmp/
-ssh root@192.168.1.1 'opkg update && opkg install /tmp/luci-app-wolhosts_1.0.1-r1_all.ipk'
+scp -O luci-app-wolhosts_1.0.1-r2_all.ipk root@192.168.1.1:/tmp/
+ssh root@192.168.1.1 'opkg update && opkg install /tmp/luci-app-wolhosts_1.0.1-r2_all.ipk'
 ```
 
 如果 `opkg` 提示新配置另存为 `/etc/config/wolhosts-opkg`，原设备列表仍在 `/etc/config/wolhosts`。不要用默认配置覆盖它。重新登录并强制刷新 LuCI 后，在「服务」菜单中打开「高级网络唤醒」。
@@ -71,6 +71,9 @@ scp -O htdocs/luci-static/resources/view/wolhosts.js "${router}:/www/luci-static
 scp -O root/usr/share/luci/menu.d/luci-app-wolhosts.json "${router}:/usr/share/luci/menu.d/"
 scp -O root/usr/share/rpcd/acl.d/luci-app-wolhosts.json "${router}:/usr/share/rpcd/acl.d/"
 ssh "$router" 'set -e
+    chmod 0644 /www/luci-static/resources/view/wolhosts.js \
+        /usr/share/luci/menu.d/luci-app-wolhosts.json \
+        /usr/share/rpcd/acl.d/luci-app-wolhosts.json
     if [ ! -e /etc/config/wolhosts ]; then
         cat > /etc/config/wolhosts
     fi
