@@ -3,12 +3,15 @@
 		"description": "Grant access to Wake-on-LAN hosts manager",
 		"read": {
 			"ubus": {
-				"luci-rpc": [ "getHostHints" ]
+				"luci-rpc": [ "getHostHints", "getNetworkDevices" ]
 			},
 			"uci": [ "wolhosts" ]
 		},
 		"write": {
 			"uci": [ "wolhosts" ],
+			"ubus": {
+				"file": [ "exec" ]
+			},
 			"file": {
 				"/usr/bin/etherwake": [ "exec" ]
 			}

@@ -21,25 +21,28 @@ function validMac(v) {
 	return /^([0-9A-F]{2}:){5}[0-9A-F]{2}$/.test(v);
 }
 
+function notify(message, level) {
+	ui.addNotification(null, E('p', [message]), level);
+}
+
 function wakeTarget(section_id) {
 	var mac = normalizeMac(uci.get('wolhosts', section_id, 'mac'));
 	var iface = uci.get('wolhosts', section_id, 'iface') || 'br-lan';
 	var label = uci.get('wolhosts', section_id, 'label') || '';
 
 	if (!validMac(mac)) {
-		ui.addNotification(null, E('p', _('该设备的 MAC 地址无效')), 'error');
+		notify(_('该设备的 MAC 地址无效'), 'error');
 		return;
 	}
 
-	fs.exec('/usr/bin/etherwake', ['-D', '-i', iface, mac]).then(function(res) {
+	return fs.exec('/usr/bin/etherwake', ['-D', '-i', iface, mac]).then(function(res) {
 		if (res.code != 0) {
-			ui.addNotification(null, E('p', _('唤醒失败：') + (res.stderr || ('exit ' + res.code))), 'error');
+			notify(_('唤醒失败：') + (res.stderr || ('exit ' + res.code)), 'error');
 		} else {
-			ui.addNotification(null, E('p',
-				_('已向 %s 发送唤醒包').format(mac) + (label ? '（' + label + '）' : '')), 'info');
+			notify(_('已向 %s 发送唤醒包').format(mac) + (label ? '（' + label + '）' : ''), 'info');
 		}
 	}).catch(function(err) {
-		ui.addNotification(null, E('p', _('唤醒失败：') + String(err)), 'error');
+		notify(_('唤醒失败：') + String(err), 'error');
 	});
 }
 
@@ -75,7 +78,7 @@ return view.extend({
 		L.sortedKeys(hosts).forEach(function(mac) {
 			var h = hosts[mac] || {};
 			var name = h.name || L.toArray(h.ipaddrs || h.ipv4)[0] || '';
-			o.value(mac, name ? name + ' (' + mac + ')' : mac);
+			o.value(mac, E('span', [name ? name + ' (' + mac + ')' : mac]));
 		});
 		o.validate = function(section_id, value) {
 			if (!validMac(normalizeMac(value)))
@@ -94,12 +97,15 @@ return view.extend({
 			var td = origRenderRowActions.call(this, section_id, more_label, trEl);
 			var div = td.querySelector('div');
 			var btn = E('button', {
+				'type': 'button',
 				'class': 'btn cbi-button cbi-button-action',
 				'title': _('发送 Wake-on-LAN 魔术包'),
+				'disabled': this.map.readonly || null,
 				'click': function(ev) {
 					ev.preventDefault();
 					ev.stopPropagation();
-					wakeTarget(section_id);
+					if (!m.readonly)
+						return wakeTarget(section_id);
 				}
 			}, _('唤醒'));
 
